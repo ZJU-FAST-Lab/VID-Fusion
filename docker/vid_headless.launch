@@ -1,0 +1,25 @@
+<launch>
+    <!-- Headless variant of vid_estimator/launch/vid_realworld.launch: no RViz, no pose_graph
+         (loop_closure is 0 in config/experiments/real_drone.yaml). -->
+    <arg name="config_path" default="$(find feature_tracker)/../config/experiments/real_drone.yaml" />
+    <arg name="drone_config_path" default="$(find feature_tracker)/../config/experiments/drone.yaml" />
+    <arg name="vins_path" default="$(find feature_tracker)/../config/../" />
+    <arg name="motor_speed_topic" default="/iris/motor_speed" />
+
+    <param name="use_sim_time" value="true" />
+
+    <node pkg="dynamic_model" type="dynamic_model" name="dynamic_model" output="screen">
+        <rosparam file="$(arg drone_config_path)" command="load" />
+        <remap from="/dynamic_model/motor_speed" to="$(arg motor_speed_topic)" />
+    </node>
+
+    <node name="feature_tracker" pkg="feature_tracker" type="feature_tracker" output="log">
+        <param name="config_file" type="string" value="$(arg config_path)" />
+        <param name="vins_folder" type="string" value="$(arg vins_path)" />
+    </node>
+
+    <node name="vid_estimator" pkg="vid_estimator" type="vid_estimator" output="screen">
+        <param name="config_file" type="string" value="$(arg config_path)" />
+        <param name="vins_folder" type="string" value="$(arg vins_path)" />
+    </node>
+</launch>
